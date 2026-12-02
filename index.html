@@ -1,1 +1,162 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Steeldart Reitland A</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans pb-10">
+
+  <!-- Kopfzeile -->
+  <header class="bg-slate-800 border-b border-slate-700 p-4 sticky top-0 z-10 shadow-md">
+    <div class="max-w-md mx-auto flex justify-between items-center">
+      <div>
+        <h1 class="text-xl font-bold text-emerald-400">🎯 Steeldart Reitland A</h1>
+        <p class="text-xs text-slate-400">Liga-Spielplan & Aufstellung</p>
+      </div>
+      <select id="playerSelect" class="bg-slate-700 text-sm rounded-lg px-3 py-2 border border-slate-600 focus:outline-none">
+        <option value="">Wer bist du?</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- Hauptbereich -->
+  <main class="max-w-md mx-auto p-4 space-y-4" id="matchesContainer">
+    <div class="text-center text-slate-400 py-10">Lade Spielplan von 3K-Darts...</div>
+  </main>
+
+  <script>
+    // ==========================================
+    // 1. HIER EURE DATEN EINTRAGEN:
+    // ==========================================
+    const SUPABASE_URL = 'DEINE_SUPABASE_PROJECT_URL';
+    const SUPABASE_KEY = 'DEIN_SUPABASE_ANON_KEY';
+    const PLAYERS = ['Spieler 1', 'Spieler 2', 'Spieler 3', 'Spieler 4', 'Spieler 5', 'Spieler 6'];
+    // ==========================================
+
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let currentPlayer = localStorage.getItem('dart_player') || '';
+
+    // Spieler-Dropdown füllen
+    const playerSelect = document.getElementById('playerSelect');
+    PLAYERS.forEach(name => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      if (name === currentPlayer) opt.selected = true;
+      playerSelect.appendChild(opt);
+    });
+
+    playerSelect.addEventListener('change', (e) => {
+      currentPlayer = e.target.value;
+      localStorage.setItem('dart_player', currentPlayer);
+      loadApp();
+    });
+
+    // Status speichern
+    async function vote(matchId, status) {
+      if (!currentPlayer) {
+        alert('Bitte wähle oben rechts zuerst deinen Namen aus!');
+        return;
+      }
+      const id = `${matchId}_${currentPlayer}`;
+      await supabaseClient.from('responses').upsert({
+        id: id,
+        match_id: String(matchId),
+        player_name: currentPlayer,
+        status: status
+      });
+      loadApp();
+    }
+
+    // Spiele und Stimmen laden
+    async function loadApp() {
+      const container = document.getElementById('matchesContainer');
+      
+      // Stimmen aus Supabase holen
+      const { data: votes } = await supabaseClient.from('responses').select('*');
+      const allVotes = votes || [];
+
+      // Spiele von unserer 3K-Darts API holen
+      let matches = [];
+      try {
+        const res = await fetch('/api/matches');
+        const json = await res.json();
+        matches = json.matches || [];
+      } catch (e) {
+        console.error(e);
+      }
+
+      // Falls 3K-Darts noch keine Spiele liefert oder getestet wird: Beispiel-Anzeige
+      if (matches.length === 0) {
+        matches = [
+          { id: 'test-1', date: 'Nächstes Ligaspiel', home: 'Steeldart Reitland A', away: 'Gegner (3K-Sync aktiv)' }
+        ];
+      }
+
+      container.innerHTML = '';
+
+      matches.forEach((m, index) => {
+        const matchId = m.id || `match_${index}`;
+        const homeTeam = m.home_team?.name || m.home || 'Heimteam';
+        const awayTeam = m.away_team?.name || m.away || 'Gastteam';
+        const dateStr = m.date || m.start_time || 'Termin laut 3K-Darts';
+
+        const matchVotes = allVotes.filter(v => v.match_id === String(matchId));
+        const yesList = matchVotes.filter(v => v.status === 'yes').map(v => v.player_name);
+        const maybeList = matchVotes.filter(v => v.status === 'maybe').map(v => v.player_name);
+        const noList = matchVotes.filter(v => v.status === 'no').map(v => v.player_name);
+
+        const myVote = matchVotes.find(v => v.player_name === currentPlayer)?.status;
+
+        const card = document.createElement('div');
+        card.className = 'bg-slate-800 rounded-xl p-4 border border-slate-700 shadow-lg space-y-3';
+        card.innerHTML = `
+          <div class="flex justify-between items-center text-xs text-emerald-400 font-semibold">
+            <span>📅 ${dateStr}</span>
+            <span class="bg-slate-700 px-2 py-0.5 rounded text-slate-300">${yesList.length} Zusagen</span>
+          </div>
+          <div class="text-base font-bold">
+            <div>🏠 ${homeTeam}</div>
+            <div class="text-slate-400 text-sm my-0.5">vs.</div>
+            <div>🚗 ${awayTeam}</div>
+          </div>
+
+          <!-- Buttons -->
+          <div class="grid grid-cols-3 gap-2 pt-2">
+            <button onclick="vote('${matchId}', 'yes')" class="py-2 rounded-lg text-sm font-semibold transition ${myVote === 'yes' ? 'bg-emerald-600 text-white' : 'bg-slate-700 hover:bg-slate-600 text-slate-200'}">
+              ✅ Dabei
+            </button>
+            <button onclick="vote('${matchId}', 'maybe')" class="py-2 rounded-lg text-sm font-semibold transition ${myVote === 'maybe' ? 'bg-amber-600 text-white' : 'bg-slate-700 hover:bg-slate-600 text-slate-200'}">
+              ❓ Unsicher
+            </button>
+            <button onclick="vote('${matchId}', 'no')" class="py-2 rounded-lg text-sm font-semibold transition ${myVote === 'no' ? 'bg-rose-600 text-white' : 'bg-slate-700 hover:bg-slate-600 text-slate-200'}">
+              ❌ Raus
+            </button>
+          </div>
+
+          <!-- Übersicht -->
+          <div class="text-xs space-y-1 pt-2 border-t border-slate-700/70 text-slate-300">
+            <div><span class="text-emerald-400 font-bold">Dabei (${yesList.length}):</span> ${yesList.join(', ') || '-'}</div>
+            <div><span class="text-amber-400 font-bold">Unsicher (${maybeList.length}):</span> ${maybeList.join(', ') || '-'}</div>
+            <div><span class="text-rose-400 font-bold">Absage (${noList.length}):</span> ${noList.join(', ') || '-'}</div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Service Worker registrieren
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js');
+    }
+
+    loadApp();
+  </script>
+</body>
+</html>
 
