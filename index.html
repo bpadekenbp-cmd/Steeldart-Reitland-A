@@ -16,7 +16,7 @@
     <div class="max-w-md mx-auto flex justify-between items-center">
       <div>
         <h1 class="text-xl font-bold text-emerald-400">🎯 Steeldart Reitland A</h1>
-        <p class="text-xs text-slate-400">Liga-Spielplan & Aufstellung</p>
+        <p class="text-xs text-slate-400">Bezirksliga 02 – Spielplan</p>
       </div>
       <select id="playerSelect" class="bg-slate-700 text-sm rounded-lg px-3 py-2 border border-slate-600 focus:outline-none">
         <option value="">Wer bist du?</option>
@@ -73,30 +73,38 @@
       const { data: votes } = await supabaseClient.from('responses').select('*');
       const allVotes = votes || [];
 
-      // Spiele automatisch von der Vercel-Schnittstelle laden
-      let matches = [];
-      try {
-        const res = await fetch('/api/matches');
-        const json = await res.json();
-        matches = json.matches || [];
-      } catch (e) {
-        console.error('Ladefehler:', e);
-      }
-
-      // Fallback, falls die Schnittstelle im Moment keine Daten liefert
-      if (matches.length === 0) {
-        matches = [
-          { id: '1', date: '3K-Darts Sync aktiv', home_team: { name: 'Steeldart Reitland A' }, away_team: { name: 'Warte auf Spielplan...' } }
-        ];
-      }
+      // Kompletter Spielplan für Steeldart Reitland A (Bezirksliga 02)
+      const matches = [
+        // Hinrunde
+        { id: '1', date: 'So, 23.08.2026 - 16:00 Uhr', home_team: 'SV Sandkrug A', away_team: 'Steeldart Reitland A' },
+        { id: '2', date: 'Sa, 10.10.2026 - 19:30 Uhr', home_team: 'Steeldart Reitland A', away_team: 'TuS Jaderberg A' },
+        { id: '3', date: 'Fr, 25.09.2026 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'DC Hammelwarde' },
+        { id: '4', date: 'Fr, 20.11.2026 - 19:00 Uhr', home_team: 'Flying Bulldogs A', away_team: 'Steeldart Reitland A' },
+        { id: '5', date: 'Fr, 11.12.2026 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'Mentzhauser TV A' },
+        { id: '6', date: 'Fr, 06.11.2026 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'SC Ovelgönne B' },
+        { id: '7', date: 'Fr, 27.11.2026 - 19:00 Uhr', home_team: 'TuS Warfleth A', away_team: 'Steeldart Reitland A' },
+        { id: '8', date: 'Fr, 04.12.2026 - 19:00 Uhr', home_team: 'DF Eckfleth A', away_team: 'Steeldart Reitland A' },
+        { id: '9', date: 'Sa, 19.12.2026 - 19:00 Uhr', home_team: 'GVO Oldenburg B', away_team: 'Steeldart Reitland A' },
+        
+        // Rückrunde
+        { id: '10', date: 'Fr, 08.01.2027 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'ASV Sandkrug A' },
+        { id: '11', date: 'Sa, 23.01.2027 - 15:00 Uhr', home_team: 'TuS Jaderberg A', away_team: 'Steeldart Reitland A' },
+        { id: '12', date: 'Sa, 30.01.2027 - 19:00 Uhr', home_team: 'DC Hammelwarde', away_team: 'Steeldart Reitland A' },
+        { id: '13', date: 'Fr, 05.02.2027 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'Flying Bulldogs A' },
+        { id: '14', date: 'Fr, 05.03.2027 - 19:30 Uhr', home_team: 'Mentzhauser TV A', away_team: 'Steeldart Reitland A' },
+        { id: '15', date: 'Fr, 19.03.2027 - 19:00 Uhr', home_team: 'SC Ovelgönne B', away_team: 'Steeldart Reitland A' },
+        { id: '16', date: 'Fr, 02.04.2027 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'TuS Warfleth A' },
+        { id: '17', date: 'Fr, 09.04.2027 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'DF Eckfleth A' },
+        { id: '18', date: 'Fr, 07.05.2027 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'GVO Oldenburg B' }
+      ];
 
       container.innerHTML = '';
 
-      matches.forEach((m, index) => {
-        const matchId = m.id || `match_${index}`;
-        const homeTeam = m.home_team?.name || m.home || m.team_1?.name || m.participant_home?.name || 'Heimteam';
-        const awayTeam = m.away_team?.name || m.away || m.team_2?.name || m.participant_away?.name || 'Gastteam';
-        const dateStr = m.date || m.scheduled_at || m.start_time || m.start_date || 'Termin folgt';
+      matches.forEach((m) => {
+        const matchId = m.id;
+        const homeTeam = m.home_team;
+        const awayTeam = m.away_team;
+        const dateStr = m.date;
 
         const matchVotes = allVotes.filter(v => v.match_id === String(matchId));
         const yesList = matchVotes.filter(v => v.status === 'yes').map(v => v.player_name);
@@ -109,7 +117,7 @@
         card.innerHTML = `
           <div class="flex justify-between items-center text-xs text-emerald-400 font-semibold">
             <span>📅 ${dateStr}</span>
-            <span class="bg-slate-700 px-2 py-0.5 rounded text-slate-300">${yesList.length} Zusagen</span>
+            <span class="bg-slate-700 px-2 py-0.5 rounded text-slate-300">Spiel ${matchId} • ${yesList.length} Zusagen</span>
           </div>
           <div class="text-base font-bold">
             <div>🏠 ${homeTeam}</div>
