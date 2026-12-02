@@ -76,8 +76,7 @@
       // Spiele direkt von der offiziellen 3K-Darts Schnittstelle laden
       let matches = [];
       try {
-        const res = await fetch('https://portal.3k-darts.com/api/frontend/events/1436/phase/2130/group/34024/matches');
-        const data = await res.json();
+        const res = await fetch('/api/matches');
         matches = Array.isArray(data) ? data : (data.data || data.matches || []);
       } catch (e) {
         console.error('Fehler beim Laden:', e);
