@@ -73,9 +73,10 @@
       const { data: votes } = await supabaseClient.from('responses').select('*');
       const allVotes = votes || [];
 
-      // Bereinigter und nach Datum sortierter Spielplan (ab dem 04.12.2026)
+      // Vollständiger Spielplan ab Dezember 2026 (inkl. 11.12.)
       const matches = [
         { id: '8', dateObj: '2026-12-04T19:00:00', date: 'Fr, 04.12.2026 - 19:00 Uhr', home_team: 'DF Eckfleth A', away_team: 'Steeldart Reitland A' },
+        { id: '5', dateObj: '2026-12-11T19:00:00', date: 'Fr, 11.12.2026 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'Mentzhauser TV A' },
         { id: '9', dateObj: '2026-12-19T19:00:00', date: 'Sa, 19.12.2026 - 19:00 Uhr', home_team: 'GVO Oldenburg B', away_team: 'Steeldart Reitland A' },
         { id: '10', dateObj: '2027-01-08T19:00:00', date: 'Fr, 08.01.2027 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'ASV Sandkrug A' },
         { id: '11', dateObj: '2027-01-23T15:00:00', date: 'Sa, 23.01.2027 - 15:00 Uhr', home_team: 'TuS Jaderberg A', away_team: 'Steeldart Reitland A' },
@@ -147,3 +148,4 @@
   </script>
 </body>
 </html>
+
