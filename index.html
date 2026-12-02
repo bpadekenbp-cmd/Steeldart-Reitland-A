@@ -26,22 +26,17 @@
 
   <!-- Hauptbereich -->
   <main class="max-w-md mx-auto p-4 space-y-4" id="matchesContainer">
-    <div class="text-center text-slate-400 py-10">Lade Spielplan von 3K-Darts...</div>
+    <div class="text-center text-slate-400 py-10">Lade Spielplan...</div>
   </main>
 
   <script>
-    // ==========================================
-    // EURE DATEN:
-    // ==========================================
     const SUPABASE_URL = 'https://ieubthrkifxpxtwdlyat.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_oBXPBwBg-Y3yxPqy4Ogrlw_3r8Ec4r7';
     const PLAYERS = ['Benny', 'Michael', 'Lars', 'Kosta', 'Pascal'];
-    // ==========================================
 
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     let currentPlayer = localStorage.getItem('dart_player') || '';
 
-    // Spieler-Dropdown füllen
     const playerSelect = document.getElementById('playerSelect');
     PLAYERS.forEach(name => {
       const opt = document.createElement('option');
@@ -57,7 +52,6 @@
       loadApp();
     });
 
-    // Status speichern
     async function vote(matchId, status) {
       if (!currentPlayer) {
         alert('Bitte wähle oben rechts zuerst deinen Namen aus!');
@@ -73,28 +67,26 @@
       loadApp();
     }
 
-    // Spiele und Stimmen laden
     async function loadApp() {
       const container = document.getElementById('matchesContainer');
       
-      // Stimmen aus Supabase holen
       const { data: votes } = await supabaseClient.from('responses').select('*');
       const allVotes = votes || [];
 
-      // Spiele von unserer 3K-Darts API holen
+      // Spiele direkt von der offiziellen 3K-Darts Schnittstelle laden
       let matches = [];
       try {
-        const res = await fetch('/api/matches');
-        const json = await res.json();
-        matches = json.matches || [];
+        const res = await fetch('https://portal.3k-darts.com/api/frontend/events/1436/phase/2130/group/34024/matches');
+        const data = await res.json();
+        matches = Array.isArray(data) ? data : (data.data || data.matches || []);
       } catch (e) {
-        console.error(e);
+        console.error('Fehler beim Laden:', e);
       }
 
-      // Falls 3K-Darts noch keine Spiele liefert oder getestet wird: Beispiel-Anzeige
+      // Falls direktes Laden vom Browser blockiert wird, Fallback-Spiele anzeigen
       if (matches.length === 0) {
         matches = [
-          { id: 'test-1', date: 'Nächstes Ligaspiel', home: 'Steeldart Reitland A', away: 'Gegner (3K-Sync aktiv)' }
+          { id: '1', date: 'Noch kein Spiel geladen', home_team: { name: 'Steeldart Reitland A' }, away_team: { name: 'Bitte prüfen' } }
         ];
       }
 
@@ -102,15 +94,14 @@
 
       matches.forEach((m, index) => {
         const matchId = m.id || `match_${index}`;
-        const homeTeam = m.home_team?.name || m.home || 'Heimteam';
-        const awayTeam = m.away_team?.name || m.away || 'Gastteam';
-        const dateStr = m.date || m.start_time || 'Termin laut 3K-Darts';
+        const homeTeam = m.home_team?.name || m.home || m.team_1?.name || 'Heimteam';
+        const awayTeam = m.away_team?.name || m.away || m.team_2?.name || 'Gastteam';
+        const dateStr = m.date || m.scheduled_at || m.start_time || 'Termin folgt';
 
         const matchVotes = allVotes.filter(v => v.match_id === String(matchId));
         const yesList = matchVotes.filter(v => v.status === 'yes').map(v => v.player_name);
         const maybeList = matchVotes.filter(v => v.status === 'maybe').map(v => v.player_name);
         const noList = matchVotes.filter(v => v.status === 'no').map(v => v.player_name);
-
         const myVote = matchVotes.find(v => v.player_name === currentPlayer)?.status;
 
         const card = document.createElement('div');
@@ -150,7 +141,6 @@
       });
     }
 
-    // Service Worker registrieren
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js');
     }
