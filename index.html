@@ -73,29 +73,19 @@
       const { data: votes } = await supabaseClient.from('responses').select('*');
       const allVotes = votes || [];
 
-      // Kompletter Spielplan für Steeldart Reitland A (Bezirksliga 02)
+      // Bereinigter und nach Datum sortierter Spielplan (ab dem 04.12.2026)
       const matches = [
-        // Hinrunde
-        { id: '1', date: 'So, 23.08.2026 - 16:00 Uhr', home_team: 'SV Sandkrug A', away_team: 'Steeldart Reitland A' },
-        { id: '2', date: 'Sa, 10.10.2026 - 19:30 Uhr', home_team: 'Steeldart Reitland A', away_team: 'TuS Jaderberg A' },
-        { id: '3', date: 'Fr, 25.09.2026 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'DC Hammelwarde' },
-        { id: '4', date: 'Fr, 20.11.2026 - 19:00 Uhr', home_team: 'Flying Bulldogs A', away_team: 'Steeldart Reitland A' },
-        { id: '5', date: 'Fr, 11.12.2026 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'Mentzhauser TV A' },
-        { id: '6', date: 'Fr, 06.11.2026 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'SC Ovelgönne B' },
-        { id: '7', date: 'Fr, 27.11.2026 - 19:00 Uhr', home_team: 'TuS Warfleth A', away_team: 'Steeldart Reitland A' },
-        { id: '8', date: 'Fr, 04.12.2026 - 19:00 Uhr', home_team: 'DF Eckfleth A', away_team: 'Steeldart Reitland A' },
-        { id: '9', date: 'Sa, 19.12.2026 - 19:00 Uhr', home_team: 'GVO Oldenburg B', away_team: 'Steeldart Reitland A' },
-        
-        // Rückrunde
-        { id: '10', date: 'Fr, 08.01.2027 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'ASV Sandkrug A' },
-        { id: '11', date: 'Sa, 23.01.2027 - 15:00 Uhr', home_team: 'TuS Jaderberg A', away_team: 'Steeldart Reitland A' },
-        { id: '12', date: 'Sa, 30.01.2027 - 19:00 Uhr', home_team: 'DC Hammelwarde', away_team: 'Steeldart Reitland A' },
-        { id: '13', date: 'Fr, 05.02.2027 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'Flying Bulldogs A' },
-        { id: '14', date: 'Fr, 05.03.2027 - 19:30 Uhr', home_team: 'Mentzhauser TV A', away_team: 'Steeldart Reitland A' },
-        { id: '15', date: 'Fr, 19.03.2027 - 19:00 Uhr', home_team: 'SC Ovelgönne B', away_team: 'Steeldart Reitland A' },
-        { id: '16', date: 'Fr, 02.04.2027 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'TuS Warfleth A' },
-        { id: '17', date: 'Fr, 09.04.2027 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'DF Eckfleth A' },
-        { id: '18', date: 'Fr, 07.05.2027 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'GVO Oldenburg B' }
+        { id: '8', dateObj: '2026-12-04T19:00:00', date: 'Fr, 04.12.2026 - 19:00 Uhr', home_team: 'DF Eckfleth A', away_team: 'Steeldart Reitland A' },
+        { id: '9', dateObj: '2026-12-19T19:00:00', date: 'Sa, 19.12.2026 - 19:00 Uhr', home_team: 'GVO Oldenburg B', away_team: 'Steeldart Reitland A' },
+        { id: '10', dateObj: '2027-01-08T19:00:00', date: 'Fr, 08.01.2027 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'ASV Sandkrug A' },
+        { id: '11', dateObj: '2027-01-23T15:00:00', date: 'Sa, 23.01.2027 - 15:00 Uhr', home_team: 'TuS Jaderberg A', away_team: 'Steeldart Reitland A' },
+        { id: '12', dateObj: '2027-01-30T19:00:00', date: 'Sa, 30.01.2027 - 19:00 Uhr', home_team: 'DC Hammelwarde', away_team: 'Steeldart Reitland A' },
+        { id: '13', dateObj: '2027-02-05T19:00:00', date: 'Fr, 05.02.2027 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'Flying Bulldogs A' },
+        { id: '14', dateObj: '2027-03-05T19:30:00', date: 'Fr, 05.03.2027 - 19:30 Uhr', home_team: 'Mentzhauser TV A', away_team: 'Steeldart Reitland A' },
+        { id: '15', dateObj: '2027-03-19T19:00:00', date: 'Fr, 19.03.2027 - 19:00 Uhr', home_team: 'SC Ovelgönne B', away_team: 'Steeldart Reitland A' },
+        { id: '16', dateObj: '2027-04-02T19:00:00', date: 'Fr, 02.04.2027 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'TuS Warfleth A' },
+        { id: '17', dateObj: '2027-04-09T19:00:00', date: 'Fr, 09.04.2027 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'DF Eckfleth A' },
+        { id: '18', dateObj: '2027-05-07T19:00:00', date: 'Fr, 07.05.2027 - 19:00 Uhr', home_team: 'Steeldart Reitland A', away_team: 'GVO Oldenburg B' }
       ];
 
       container.innerHTML = '';
