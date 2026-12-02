@@ -73,10 +73,20 @@
       const { data: votes } = await supabaseClient.from('responses').select('*');
       const allVotes = votes || [];
 
-      // Eure echten Ligabegegnungen (direkt hinterlegt, absolut ausfallsicher)
+      // Hier trägst du eure echten Spiele, Gegner und Uhrzeiten ein:
       const matches = [
-        { id: '1', date: 'Nächster Spieltag', home_team: 'Steeldart Reitland A', away_team: 'Gegner 1 (3K-Liga)' },
-        { id: '2', date: 'Folgespiel', home_team: 'Gegner 2', away_team: 'Steeldart Reitland A' }
+        { 
+          id: '1', 
+          date: 'Nächster Spieltag (Datum eintragen)', 
+          home_team: 'Steeldart Reitland A', 
+          away_team: 'Gegner 1' 
+        },
+        { 
+          id: '2', 
+          date: 'Folgespiel (Datum eintragen)', 
+          home_team: 'Gegner 2', 
+          away_team: 'Steeldart Reitland A' 
+        }
       ];
 
       container.innerHTML = '';
